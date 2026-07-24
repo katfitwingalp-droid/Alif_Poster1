@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALIF Arabic Talent Test - Winners Poster Generator</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for Malayalam, Arabic and English -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;600;700;800;900&family=Cairo:wght@600;700;900&family=Manjari:wght@400;700;900&family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- html2canvas for HD poster image rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        alifRed: '#d9232a',
+                        alifBlue: '#005bb5',
+                        alifDarkBlue: '#0f2963',
+                        alifPurple: '#3b1578',
+                        posterBar: '#523326',
+                    },
+                    fontFamily: {
+                        malayalam: ['Anek Malayalam', 'Manjari', 'sans-serif'],
+                        arabic: ['Cairo', 'serif'],
+                        english: ['Poppins', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Poppins', 'Anek Malayalam', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+
+        /* Textured sky blue background replica from uploaded poster image */
+        .poster-bg {
+            background: linear-gradient(180deg, #cbeff8 0%, #b3ebf8 35%, #caeff8 70%, #a4e6f6 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Vintage sky background paper texture overlay */
+        .poster-bg::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 50% 25%, rgba(255,255,255,0.85) 0%, rgba(180, 230, 245, 0.2) 75%),
+                        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.045'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        .malayalam-title {
+            font-family: 'Anek Malayalam', sans-serif;
+            font-weight: 900;
+            line-height: 1.0;
+        }
+
+        .arabic-text {
+            font-family: 'Cairo', serif;
+            direction: rtl;
+        }
+
+        /* Rank Medal Badges */
+        .medal-gold {
+            background: radial-gradient(circle at 35% 35%, #fff176, #fbc02d, #f57f17);
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+        }
+
+        .medal-silver {
+            background: radial-gradient(circle at 35% 35%, #ffffff, #b0bec5, #546e7a);
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+        }
+
+        .medal-bronze {
+            background: radial-gradient(circle at 35% 35%, #ffe0b2, #fb8c00, #e65100);
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+        }
+
+        /* Image crop window container with hill-cloud placeholder backdrop */
+        .photo-frame-box {
+            background: #e1f5fe;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <header class="bg-slate-900 border-b border-slate-800 text-white p-3.5 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-600 via-amber-500 to-blue-600 p-0.5 flex items-center justify-center shadow-lg">
+                    <div class="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center font-black text-amber-400 text-base">
+                        ALIF
+                    </div>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base leading-tight text-slate-100">ALIF Talent Test Poster Generator</h1>
+                    <p class="text-xs text-slate-400">KATF Arabic Talent Test Winner Poster Maker</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+                <button onclick="resetToDefaults()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs transition flex items-center gap-1.5 border border-slate-700">
+                    <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+                <button onclick="downloadPosterHD()" id="downloadBtn" class="px-5 py-2 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold rounded-lg text-xs shadow-lg shadow-emerald-900/30 transition flex items-center gap-2 transform active:scale-95">
+                    <i class="fa-solid fa-download text-sm"></i> Download Poster (PNG)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto w-full p-4 md:p-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- CONTROLS PANEL -->
+        <section class="lg:col-span-5 bg-slate-900/95 backdrop-blur border border-slate-800 rounded-2xl p-4 md:p-5 shadow-2xl space-y-5 max-h-[calc(100vh-100px)] overflow-y-auto">
+            
+            <div class="border-b border-slate-800 pb-3 flex items-center justify-between">
+                <h2 class="font-bold text-base text-amber-400 flex items-center gap-2">
+                    <i class="fa-solid fa-sliders"></i> Poster Text & Details
+                </h2>
+                <span class="text-[11px] bg-slate-800 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded font-medium">Instant Export</span>
+            </div>
+
+            <!-- Event Details Form -->
+            <div class="space-y-3 bg-slate-800/60 p-3.5 rounded-xl border border-slate-700/60">
+                <h3 class="font-semibold text-xs text-slate-200 flex items-center gap-2 uppercase tracking-wide">
+                    <i class="fa-solid fa-heading text-blue-400"></i> Title & District Setup
+                </h3>
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Year</label>
+                        <input type="text" id="inputYear" value="2026" oninput="updatePosterText()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">District Quick Select</label>
+                        <select id="districtPreset" onchange="applyDistrictPreset(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-blue-500">
+                            <option value="ആലപ്പുഴ">Alappuzha (ആലപ്പുഴ)</option>
+                            <option value="മലപ്പുറം">Malappuram (മലപ്പുറം)</option>
+                            <option value="കോഴിക്കോട്">Kozhikode (കോഴിക്കോട്)</option>
+                            <option value="കണ്ണൂർ">Kannur (കണ്ണൂർ)</option>
+                            <option value="തൃശ്ശൂർ">Thrissur (തൃശ്ശൂർ)</option>
+                            <option value="എറണാകുളം">Ernakulam (എറണാകുളം)</option>
+                            <option value="പാലക്കാട്">Palakkad (പാലക്കാട്)</option>
+                            <option value="വയനാട്">Wayanad (വയനാട്)</option>
+                            <option value="കാസർഗോഡ്">Kasaragod (കാസർഗോഡ്)</option>
+                            <option value="തിരുവനന്തപുരം">Thiruvananthapuram (തിരുവനന്തപുരം)</option>
+                            <option value="കൊല്ലം">Kollam (കൊല്ലം)</option>
+                            <option value="കോട്ടയം">Kottayam (കോട്ടയം)</option>
+                            <option value="ഇടുക്കി">Idukki (ഇടുക്കി)</option>
+                            <option value="പത്തനംതിട്ട">Pathanamthitta (പത്തനംതിട്ട)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Date String (Malayalam)</label>
+                    <input type="text" id="inputDate" value="2026 ജൂലൈ 25 ശനി" oninput="updatePosterText()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">District / Sub-District Title</label>
+                    <input type="text" id="inputDistrictTitle" value="ആലപ്പുഴ ജില്ലാതല" oninput="updatePosterText()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Footer KATF Text</label>
+                    <input type="text" id="inputFooterText" value="KATF ALAPPUZHA DISTRICT" oninput="updatePosterText()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-blue-500">
+                </div>
+            </div>
+
+            <!-- Custom Logos Upload Form -->
+            <div class="space-y-3 bg-slate-800/60 p-3.5 rounded-xl border border-slate-700/60">
+                <h3 class="font-semibold text-xs text-amber-400 flex items-center justify-between uppercase tracking-wide">
+                    <span><i class="fa-solid fa-image text-amber-400 mr-1.5"></i> Custom Logos Upload</span>
+                    <button onclick="resetLogos()" class="text-[10px] text-slate-400 hover:text-amber-300 underline lowercase font-normal">reset logos</button>
+                </h3>
+                
+                <div class="space-y-2">
+                    <div>
+                        <label class="block text-[11px] text-slate-300 mb-1">Upload Main Top Header Logo (ALIF / Organization)</label>
+                        <input type="file" id="topLogoInput" accept="image/*" onchange="handleTopLogoUpload(event)" class="w-full text-[11px] text-slate-400 file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-[10px] file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500 cursor-pointer">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] text-slate-300 mb-1">Upload Bottom Footer Logo (KATF / District Emblem)</label>
+                        <input type="file" id="footerLogoInput" accept="image/*" onchange="handleFooterLogoUpload(event)" class="w-full text-[11px] text-slate-400 file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-[10px] file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500 cursor-pointer">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Winners Profiles Settings -->
+            <div class="space-y-3">
+                <h3 class="font-semibold text-xs text-amber-400 uppercase tracking-wide flex items-center justify-between">
+                    <span><i class="fa-solid fa-trophy text-amber-400 mr-1.5"></i> Winner Profiles</span>
+                </h3>
+
+                <!-- 1st Rank -->
+                <div class="bg-slate-800/80 p-3 rounded-xl border border-amber-500/30 space-y-2.5">
+                    <div class="flex items-center justify-between border-b border-slate-700/60 pb-1.5">
+                        <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+                            <span class="w-4 h-4 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center font-black text-[10px]">1</span>
+                            First Rank (1st)
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Name</label>
+                            <input type="text" id="w1Name" value="STUDENT NAME 1" oninput="updatePosterText()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">School Name</label>
+                            <input type="text" id="w1School" value="SCHOOL NAME" oninput="updatePosterText()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-0.5">Upload Winner Photo</label>
+                        <input type="file" accept="image/*" onchange="handlePhotoUpload(event, 1)" class="w-full text-[11px] text-slate-400 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[10px] file:font-semibold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400 cursor-pointer">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 bg-slate-950 p-2 rounded-lg text-[10px]">
+                        <div>
+                            <span class="text-slate-400 block mb-0.5">Zoom</span>
+                            <input type="range" id="w1Zoom" min="50" max="250" value="100" oninput="adjustPhoto(1)" class="w-full accent-amber-500 h-1">
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block mb-0.5">Pos X</span>
+                            <input type="range" id="w1X" min="-100" max="100" value="0" oninput="adjustPhoto(1)" class="w-full accent-amber-500 h-1">
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block mb-0.5">Pos Y</span>
+                            <input type="range" id="w1Y" min="-100" max="100" value="0" oninput="adjustPhoto(1)" class="w-full accent-amber-500 h-1">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2nd Rank -->
+                <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-400/30 space-y-2.5">
+                    <div class="flex items-center justify-between border-b border-slate-700/60 pb-1.5">
+                        <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                            <span class="w-4 h-4 rounded-full bg-slate-300 text-slate-950 flex items-center justify-center font-black text-[10px]">2</span>
+                            Second Rank (2nd)
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Name</label>
+                            <input type="text" id="w2Name" value="STUDENT NAME 2" oninput="updatePosterText()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-white focus:outline-none focus:border-slate-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">School Name</label>
+                            <input type="text" id="w2School" value="SCHOOL NAME" oninput="updatePosterText()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-white focus:outline-none focus:border-slate-400">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-0.5">Upload Winner Photo</label>
+                        <input type="file" accept="image/*" onchange="handlePhotoUpload(event, 2)" class="w-full text-[11px] text-slate-400 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[10px] file:font-semibold file:bg-slate-300 file:text-slate-950 hover:file:bg-white cursor-pointer">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 bg-slate-950 p-2 rounded-lg text-[10px]">
+                        <div>
+                            <span class="text-slate-400 block mb-0.5">Zoom</span>
+                            <input type="range" id="w2Zoom" min="50" max="250" value="100" oninput="adjustPhoto(2)" class="w-full accent-slate-300 h-1">
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block mb-0.5">Pos X</span>
+                            <input type="range" id="w2X" min="-100" max="100" value="0" oninput="adjustPhoto(2)" class="w-full accent-slate-300 h-1">
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block mb-0.5">Pos Y</span>
+                            <input type="range" id="w2Y" min="-100" max="100" value="0" oninput="adjustPhoto(2)" class="w-full accent-slate-300 h-1">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3rd Rank -->
+                <div class="bg-slate-800/80 p-3 rounded-xl border border-amber-700/30 space-y-2.5">
+                    <div class="flex items-center justify-between border-b border-slate-700/60 pb-1.5">
+                        <span class="text-xs font-bold text-amber-600 flex items-center gap-1.5">
+                            <span class="w-4 h-4 rounded-full bg-amber-700 text-white flex items-center justify-center font-black text-[10px]">3</span>
+                            Third Rank (3rd)
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Name</label>
+                            <input type="text" id="w3Name" value="STUDENT NAME 3" oninput="updatePosterText()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-white focus:outline-none focus:border-amber-700">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">School Name</label>
+                            <input type="text" id="w3School" value="SCHOOL NAME" oninput="updatePosterText()" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-white focus:outline-none focus:border-amber-700">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-0.5">Upload Winner Photo</label>
+                        <input type="file" accept="image/*" onchange="handlePhotoUpload(event, 3)" class="w-full text-[11px] text-slate-400 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[10px] file:font-semibold file:bg-amber-700 file:text-white hover:file:bg-amber-600 cursor-pointer">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 bg-slate-950 p-2 rounded-lg text-[10px]">
+                        <div>
+                            <span class="text-slate-400 block mb-0.5">Zoom</span>
+                            <input type="range" id="w3Zoom" min="50" max="250" value="100" oninput="adjustPhoto(3)" class="w-full accent-amber-700 h-1">
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block mb-0.5">Pos X</span>
+                            <input type="range" id="w3X" min="-100" max="100" value="0" oninput="adjustPhoto(3)" class="w-full accent-amber-700 h-1">
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block mb-0.5">Pos Y</span>
+                            <input type="range" id="w3Y" min="-100" max="100" value="0" oninput="adjustPhoto(3)" class="w-full accent-amber-700 h-1">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- POSTER CANVAS PREVIEW -->
+        <section class="lg:col-span-7 flex flex-col items-center justify-start">
+            <div class="w-full flex items-center justify-between mb-2 text-xs text-slate-400 px-1">
+                <span><i class="fa-solid fa-eye text-emerald-400 mr-1"></i> Canvas View (3x HD Print Ready)</span>
+                <span class="bg-slate-800 text-slate-300 px-2 py-0.5 rounded text-[11px]">800 x 1120 px</span>
+            </div>
+
+            <!-- Scrollable outer container -->
+            <div id="posterContainer" class="w-full overflow-x-auto flex justify-center py-1">
+                
+                <!-- THE ACTUAL EXPORTABLE POSTER TEMPLATE -->
+                <div id="posterCanvas" class="poster-bg w-[760px] min-w-[760px] h-[1060px] min-h-[1060px] shadow-2xl relative flex flex-col justify-between p-6 select-none border border-cyan-200/50">
+                    
+                    <!-- TOP HEADER SECTION -->
+                    <div class="text-center relative z-10 pt-1 space-y-0.5">
+                        
+                        <!-- ALIF LOGO GRAPHIC -->
+                        <div class="flex items-center justify-center gap-2 mb-1">
+                            <img src="https://blogger.googleusercontent.com/img/a/AVvXsEiICu7068TI7MBE9cZU7vOHkp_1-L6jnfNCKOw08gCSOW0UWYHS_PjSI7yLFRWB1BgkAVKcynlDwA9PORTI5-Gq-KBC7DzlqspihV5hqUf1Czw94CILivxn5Aps7qiOUi8Qw31Sr8yq5h6LWMb61GcIBbb6itTZcw7wdmrDXu0usLPVEpzi54lFrZ3e49k=s1041" 
+                                 alt="ALIF Logo" 
+                                 crossorigin="anonymous" 
+                                 class="h-20 md:h-22 object-contain max-w-full drop-shadow-sm mx-auto" />
+                        </div>
+
+                        <!-- Subtitle 1 -->
+                        <p class="text-slate-700 font-extrabold text-[11px] tracking-widest uppercase font-english">
+                            ARABIC LEARNING IMPROVEMENT FORCE
+                        </p>
+
+                        <!-- Talent Test Title -->
+                        <h2 id="posterTalentTestText" class="text-alifDarkBlue font-black text-2xl tracking-tight font-english uppercase pt-0.5">
+                            ARABIC TALENT TEST-2026
+                        </h2>
+
+                        <!-- Arabic Subtitle -->
+                        <p id="posterArabicText" class="arabic-text text-slate-900 font-bold text-2xl leading-snug">
+                            اختبار مواهب العربية ألف -٢٠٢٦
+                        </p>
+
+                        <!-- Large Malayalam Main Title: അലിഫ് -->
+                        <h1 class="malayalam-title text-[5.5rem] text-slate-900 font-black tracking-tight leading-none py-0.5 drop-shadow-sm">
+                            അലിഫ്
+                        </h1>
+
+                        <!-- Malayalam Subtitle -->
+                        <p class="text-alifRed font-extrabold text-2xl font-malayalam tracking-tight">
+                            അറബിക് ടാലന്റ് ടെസ്റ്റ്
+                        </p>
+
+                        <!-- Date Line -->
+                        <p id="posterDate" class="text-alifDarkBlue font-black text-2.5xl font-malayalam pt-0.5">
+                            2026 ജൂലൈ 25 ശനി
+                        </p>
+
+                        <!-- District Title line -->
+                        <div class="pt-0.5">
+                            <h2 id="posterDistrictTitle" class="text-slate-900 font-black text-3xl font-malayalam leading-snug">
+                                ആലപ്പുഴ ജില്ലാതല
+                            </h2>
+                            <h2 class="text-alifRed font-black text-4xl font-malayalam leading-none pt-1">
+                                വിജയികൾ
+                            </h2>
+                        </div>
+                    </div>
+
+                    <!-- MIDDLE WINNERS SECTION (3 CARDS) -->
+                    <div class="grid grid-cols-3 gap-5 px-3 my-2 relative z-10 items-start">
+                        
+                        <!-- WINNER 1 (1st Rank - Left Frame) -->
+                        <div class="flex flex-col items-center text-center">
+                            <div class="relative w-full aspect-square mb-2.5">
+                                <!-- Rank 1 Medal Badge -->
+                                <div class="absolute -top-3 -left-2 z-20 flex flex-col items-center">
+                                    <div class="w-10 h-10 rounded-full medal-gold flex items-center justify-center text-slate-950 font-black text-base shadow-md">
+                                        1<span class="text-[9px] align-super">st</span>
+                                    </div>
+                                    <div class="flex gap-1 -mt-1">
+                                        <div class="w-2 h-3.5 bg-amber-700 transform -rotate-12 rounded-b-xs"></div>
+                                        <div class="w-2 h-3.5 bg-amber-800 transform rotate-12 rounded-b-xs"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Photo Container with Cloud/Landscape Vector graphic fallback -->
+                                <div class="w-full h-full rounded-2xl overflow-hidden border-2 border-white shadow-md photo-frame-box relative flex items-center justify-center">
+                                    <div id="w1Placeholder" class="w-full h-full relative overflow-hidden bg-gradient-to-b from-sky-200 to-sky-100 flex flex-col justify-end">
+                                        <!-- Clouds SVG -->
+                                        <svg class="absolute top-2 right-2 w-16 h-10 text-white/90" fill="currentColor" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+                                        <svg class="absolute top-4 left-3 w-12 h-8 text-white/70" fill="currentColor" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+                                        <!-- Green Hill SVG -->
+                                        <svg class="w-full h-20 text-lime-600/80 -mb-2" preserveAspectRatio="none" viewBox="0 0 100 100"><path d="M0 60 Q 50 10 100 60 L 100 100 L 0 100 Z" fill="#7cb342"/><path d="M0 80 Q 40 40 100 70 L 100 100 L 0 100 Z" fill="#558b2f"/></svg>
+                                    </div>
+                                    <img id="w1Img" src="" class="hidden absolute max-w-none object-cover transition-transform duration-75">
+                                </div>
+                            </div>
+
+                            <h3 id="posterW1Name" class="font-black text-slate-900 text-lg uppercase tracking-tight leading-snug line-clamp-2 px-1">
+                                STUDENT NAME 1
+                            </h3>
+                            <p id="posterW1School" class="font-extrabold text-alifRed text-sm uppercase leading-tight line-clamp-2 mt-0.5">
+                                SCHOOL NAME
+                            </p>
+                        </div>
+
+                        <!-- WINNER 2 (2nd Rank - Middle Frame) -->
+                        <div class="flex flex-col items-center text-center">
+                            <div class="relative w-full aspect-square mb-2.5">
+                                <div class="absolute -top-3 -left-2 z-20 flex flex-col items-center">
+                                    <div class="w-10 h-10 rounded-full medal-silver flex items-center justify-center text-slate-900 font-black text-base shadow-md">
+                                        2<span class="text-[9px] align-super">nd</span>
+                                    </div>
+                                    <div class="flex gap-1 -mt-1">
+                                        <div class="w-2 h-3.5 bg-slate-600 transform -rotate-12 rounded-b-xs"></div>
+                                        <div class="w-2 h-3.5 bg-slate-700 transform rotate-12 rounded-b-xs"></div>
+                                    </div>
+                                </div>
+
+                                <div class="w-full h-full rounded-2xl overflow-hidden border-2 border-white shadow-md photo-frame-box relative flex items-center justify-center">
+                                    <div id="w2Placeholder" class="w-full h-full relative overflow-hidden bg-gradient-to-b from-sky-200 to-sky-100 flex flex-col justify-end">
+                                        <svg class="absolute top-2 right-2 w-16 h-10 text-white/90" fill="currentColor" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+                                        <svg class="absolute top-4 left-3 w-12 h-8 text-white/70" fill="currentColor" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+                                        <svg class="w-full h-20 text-lime-600/80 -mb-2" preserveAspectRatio="none" viewBox="0 0 100 100"><path d="M0 60 Q 50 10 100 60 L 100 100 L 0 100 Z" fill="#7cb342"/><path d="M0 80 Q 40 40 100 70 L 100 100 L 0 100 Z" fill="#558b2f"/></svg>
+                                    </div>
+                                    <img id="w2Img" src="" class="hidden absolute max-w-none object-cover transition-transform duration-75">
+                                </div>
+                            </div>
+
+                            <h3 id="posterW2Name" class="font-black text-slate-900 text-lg uppercase tracking-tight leading-snug line-clamp-2 px-1">
+                                STUDENT NAME 2
+                            </h3>
+                            <p id="posterW2School" class="font-extrabold text-alifRed text-sm uppercase leading-tight line-clamp-2 mt-0.5">
+                                SCHOOL NAME
+                            </p>
+                        </div>
+
+                        <!-- WINNER 3 (3rd Rank - Right Frame) -->
+                        <div class="flex flex-col items-center text-center">
+                            <div class="relative w-full aspect-square mb-2.5">
+                                <div class="absolute -top-3 -left-2 z-20 flex flex-col items-center">
+                                    <div class="w-10 h-10 rounded-full medal-bronze flex items-center justify-center text-white font-black text-base shadow-md">
+                                        3<span class="text-[9px] align-super">rd</span>
+                                    </div>
+                                    <div class="flex gap-1 -mt-1">
+                                        <div class="w-2 h-3.5 bg-amber-900 transform -rotate-12 rounded-b-xs"></div>
+                                        <div class="w-2 h-3.5 bg-amber-950 transform rotate-12 rounded-b-xs"></div>
+                                    </div>
+                                </div>
+
+                                <div class="w-full h-full rounded-2xl overflow-hidden border-2 border-white shadow-md photo-frame-box relative flex items-center justify-center">
+                                    <div id="w3Placeholder" class="w-full h-full relative overflow-hidden bg-gradient-to-b from-sky-200 to-sky-100 flex flex-col justify-end">
+                                        <svg class="absolute top-2 right-2 w-16 h-10 text-white/90" fill="currentColor" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+                                        <svg class="absolute top-4 left-3 w-12 h-8 text-white/70" fill="currentColor" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+                                        <svg class="w-full h-20 text-lime-600/80 -mb-2" preserveAspectRatio="none" viewBox="0 0 100 100"><path d="M0 60 Q 50 10 100 60 L 100 100 L 0 100 Z" fill="#7cb342"/><path d="M0 80 Q 40 40 100 70 L 100 100 L 0 100 Z" fill="#558b2f"/></svg>
+                                    </div>
+                                    <img id="w3Img" src="" class="hidden absolute max-w-none object-cover transition-transform duration-75">
+                                </div>
+                            </div>
+
+                            <h3 id="posterW3Name" class="font-black text-slate-900 text-lg uppercase tracking-tight leading-snug line-clamp-2 px-1">
+                                STUDENT NAME 3
+                            </h3>
+                            <p id="posterW3School" class="font-extrabold text-alifRed text-sm uppercase leading-tight line-clamp-2 mt-0.5">
+                                SCHOOL NAME
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <!-- BOTTOM SECTION: CONGRATULATIONS & FOOTER LOGO BAR -->
+                    <div class="relative z-10 w-full pt-1 flex flex-col items-center">
+                        
+                        <!-- Cursive Malayalam Script Text: അഭിനന്ദനങ്ങൾ -->
+                        <h1 class="malayalam-title text-6xl text-alifPurple font-black text-center my-2 tracking-normal drop-shadow-sm" style="color: #3b1578;">
+                            അഭിനന്ദനങ്ങൾ
+                        </h1>
+
+                        <!-- Bottom Footer Banner -->
+                        <div class="w-full bg-[#523326] text-white py-2.5 px-4 flex items-center justify-between shadow-inner relative overflow-hidden">
+                            
+                            <!-- KATF Round Logo Container -->
+                            <div class="flex items-center gap-3 relative z-10">
+                                <div id="footerLogoContainer" class="w-11 h-11 rounded-full bg-white p-0.5 flex items-center justify-center shadow overflow-hidden">
+                                    <svg id="defaultFooterSvg" class="w-full h-full rounded-full" viewBox="0 0 100 100">
+                                        <circle cx="50" cy="50" r="48" fill="#15803d" />
+                                        <circle cx="50" cy="50" r="40" fill="#ffffff" />
+                                        <!-- Book and Flame emblem -->
+                                        <path d="M25 65 C 35 55, 45 55, 50 62 C 55 55, 65 55, 75 65 L 75 42 C 65 35, 55 35, 50 40 C 45 35, 35 35, 25 42 Z" fill="#166534" />
+                                        <path d="M50 20 Q 58 30 50 42 Q 42 30 50 20 Z" fill="#dc2626" />
+                                        <text x="50" y="85" font-size="12" font-weight="bold" fill="#15803d" text-anchor="middle">KATF</text>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- KATF District Name -->
+                            <h3 id="posterFooterText" class="font-black text-lg md:text-xl tracking-wider text-white uppercase text-center flex-1 pr-12 font-english">
+                                KATF ALAPPUZHA DISTRICT
+                            </h3>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 transition-all duration-300 transform translate-y-20 opacity-0 z-50">
+        <i class="fa-solid fa-circle-check text-xl"></i>
+        <span id="toastMsg" class="font-medium text-sm">Poster downloaded successfully!</span>
+    </div>
+
+    <script>
+        const DEFAULT_TOP_LOGO = "https://blogger.googleusercontent.com/img/a/AVvXsEiICu7068TI7MBE9cZU7vOHkp_1-L6jnfNCKOw08gCSOW0UWYHS_PjSI7yLFRWB1BgkAVKcynlDwA9PORTI5-Gq-KBC7DzlqspihV5hqUf1Czw94CILivxn5Aps7qiOUi8Qw31Sr8yq5h6LWMb61GcIBbb6itTZcw7wdmrDXu0usLPVEpzi54lFrZ3e49k=s1041";
+
+        const DEFAULT_FOOTER_SVG = `<svg id="defaultFooterSvg" class="w-full h-full rounded-full" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="48" fill="#15803d" />
+            <circle cx="50" cy="50" r="40" fill="#ffffff" />
+            <path d="M25 65 C 35 55, 45 55, 50 62 C 55 55, 65 55, 75 65 L 75 42 C 65 35, 55 35, 50 40 C 45 35, 35 35, 25 42 Z" fill="#166534" />
+            <path d="M50 20 Q 58 30 50 42 Q 42 30 50 20 Z" fill="#dc2626" />
+            <text x="50" y="85" font-size="12" font-weight="bold" fill="#15803d" text-anchor="middle">KATF</text>
+        </svg>`;
+
+        // Store for student uploaded image URLs
+        const studentPhotos = {
+            1: null,
+            2: null,
+            3: null
+        };
+
+        // Top Main Header Logo Upload Handler
+        function handleTopLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imgElem = document.querySelector('#posterCanvas img[alt="ALIF Logo"]');
+                if (imgElem) {
+                    imgElem.src = e.target.result;
+                }
+                showToast('Top logo updated');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Bottom Footer Logo Upload Handler
+        function handleFooterLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const container = document.getElementById('footerLogoContainer');
+                if (container) {
+                    container.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-contain rounded-full" />`;
+                }
+                showToast('Footer logo updated');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Reset Logos
+        function resetLogos() {
+            const topImg = document.querySelector('#posterCanvas img[alt="ALIF Logo"]');
+            if (topImg) {
+                topImg.src = DEFAULT_TOP_LOGO;
+            }
+            const footerContainer = document.getElementById('footerLogoContainer');
+            if (footerContainer) {
+                footerContainer.innerHTML = DEFAULT_FOOTER_SVG;
+            }
+            const topInput = document.getElementById('topLogoInput');
+            if (topInput) topInput.value = '';
+            const footerInput = document.getElementById('footerLogoInput');
+            if (footerInput) footerInput.value = '';
+
+            showToast('Logos reset to default');
+        }
+
+        // Arabic numeral converter helper
+        function toArabicNumerals(numStr) {
+            const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            return numStr.replace(/[0-9]/g, w => arabicDigits[+w]);
+        }
+
+        // Live text sync function
+        function updatePosterText() {
+            const year = document.getElementById('inputYear').value.trim() || '2026';
+            const dateText = document.getElementById('inputDate').value.trim();
+            const districtTitle = document.getElementById('inputDistrictTitle').value.trim();
+            const footerText = document.getElementById('inputFooterText').value.trim();
+
+            // Headers
+            document.getElementById('posterTalentTestText').innerText = `ARABIC TALENT TEST-${year}`;
+            document.getElementById('posterArabicText').innerText = `اختبار مواهب العربية ألف -${toArabicNumerals(year)}`;
+            document.getElementById('posterDate').innerText = dateText;
+            document.getElementById('posterDistrictTitle').innerText = districtTitle;
+            document.getElementById('posterFooterText').innerText = footerText;
+
+            // Student 1
+            document.getElementById('posterW1Name').innerText = document.getElementById('w1Name').value || 'STUDENT NAME 1';
+            document.getElementById('posterW1School').innerText = document.getElementById('w1School').value || 'SCHOOL NAME';
+
+            // Student 2
+            document.getElementById('posterW2Name').innerText = document.getElementById('w2Name').value || 'STUDENT NAME 2';
+            document.getElementById('posterW2School').innerText = document.getElementById('w2School').value || 'SCHOOL NAME';
+
+            // Student 3
+            document.getElementById('posterW3Name').innerText = document.getElementById('w3Name').value || 'STUDENT NAME 3';
+            document.getElementById('posterW3School').innerText = document.getElementById('w3School').value || 'SCHOOL NAME';
+        }
+
+        // Preset selector for Kerala districts
+        function applyDistrictPreset(districtName) {
+            document.getElementById('inputDistrictTitle').value = `${districtName} ജില്ലാതല`;
+            
+            const districtMap = {
+                "ആലപ്പുഴ": "ALAPPUZHA",
+                "മലപ്പുറം": "MALAPPURAM",
+                "കോഴിക്കോട്": "KOZHIKODE",
+                "കണ്ണൂർ": "KANNUR",
+                "തൃശ്ശൂർ": "THRISSUR",
+                "എറണാകുളം": "ERNAKULAM",
+                "പാലക്കാട്": "PALAKKAD",
+                "വയനാട്": "WAYANAD",
+                "കാസർഗോഡ്": "KASARAGOD",
+                "തിരുവനന്തപുരം": "THIRUVANANTHAPURAM",
+                "കൊല്ലം": "KOLLAM",
+                "കോട്ടയം": "KOTTAYAM",
+                "ഇടുക്കി": "IDUKKI",
+                "പത്തനംതിട്ട": "PATHANAMTHITTA"
+            };
+
+            const engName = districtMap[districtName] || districtName.toUpperCase();
+            document.getElementById('inputFooterText').value = `KATF ${engName} DISTRICT`;
+
+            updatePosterText();
+        }
+
+        // Photo upload handler
+        function handlePhotoUpload(event, id) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                studentPhotos[id] = e.target.result;
+                const imgElem = document.getElementById(`w${id}Img`);
+                const placeholderElem = document.getElementById(`w${id}Placeholder`);
+
+                imgElem.src = e.target.result;
+                imgElem.classList.remove('hidden');
+                placeholderElem.classList.add('hidden');
+
+                document.getElementById(`w${id}Zoom`).value = 100;
+                document.getElementById(`w${id}X`).value = 0;
+                document.getElementById(`w${id}Y`).value = 0;
+
+                adjustPhoto(id);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Photo cropping & panning adjustment
+        function adjustPhoto(id) {
+            const imgElem = document.getElementById(`w${id}Img`);
+            if (!imgElem || !studentPhotos[id]) return;
+
+            const zoom = document.getElementById(`w${id}Zoom`).value / 100;
+            const x = document.getElementById(`w${id}X`).value;
+            const y = document.getElementById(`w${id}Y`).value;
+
+            imgElem.style.transform = `scale(${zoom}) translate(${x}px, ${y}px)`;
+        }
+
+        // Reset to initial values
+        function resetToDefaults() {
+            document.getElementById('inputYear').value = '2026';
+            document.getElementById('districtPreset').value = 'ആലപ്പുഴ';
+            document.getElementById('inputDate').value = '2026 ജൂലൈ 25 ശനി';
+            document.getElementById('inputDistrictTitle').value = 'ആലപ്പുഴ ജില്ലാതല';
+            document.getElementById('inputFooterText').value = 'KATF ALAPPUZHA DISTRICT';
+
+            resetLogos();
+
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById(`w${i}Name`).value = `STUDENT NAME ${i}`;
+                document.getElementById(`w${i}School`).value = 'SCHOOL NAME';
+                document.getElementById(`w${i}Zoom`).value = 100;
+                document.getElementById(`w${i}X`).value = 0;
+                document.getElementById(`w${i}Y`).value = 0;
+
+                studentPhotos[i] = null;
+                const imgElem = document.getElementById(`w${i}Img`);
+                const placeholderElem = document.getElementById(`w${id||i}Placeholder`);
+                imgElem.src = '';
+                imgElem.classList.add('hidden');
+                if (placeholderElem) placeholderElem.classList.remove('hidden');
+            }
+
+            updatePosterText();
+            showToast('All fields reset to default template');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            toastMsg.innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // High definition poster image export directly inside browser without links
+        async function downloadPosterHD() {
+            const btn = document.getElementById('downloadBtn');
+            const originalBtnContent = btn.innerHTML;
+            
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Rendering HD...`;
+
+            try {
+                const posterElement = document.getElementById('posterCanvas');
+                
+                // Render ultra-HD canvas (3x scale)
+                const canvas = await html2canvas(posterElement, {
+                    scale: 3.0,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: '#cbeff8',
+                    logging: false
+                });
+
+                // Export to PNG Data URL
+                const image = canvas.toDataURL('image/png', 1.0);
+
+                // Direct local download trigger
+                const downloadLink = document.createElement('a');
+                const districtText = document.getElementById('inputDistrictTitle').value.replace(/\s+/g, '_') || 'District';
+                downloadLink.download = `ALIF_Talent_Test_Winners_${districtText}.png`;
+                downloadLink.href = image;
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+
+                showToast('Poster saved as HD PNG image!');
+            } catch (error) {
+                console.error("Poster download error:", error);
+                showToast('Error saving poster image. Please try again.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalBtnContent;
+            }
+        }
+
+        window.onload = function() {
+            updatePosterText();
+        };
+    </script>
+</body>
+</html>
